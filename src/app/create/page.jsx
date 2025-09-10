@@ -3,40 +3,58 @@
 import { useState } from "react";
 import { useRouter, redirect } from "next/navigation";
 import Link from "next/link";
-
+import Swal from "sweetalert2";
 function CreatePostPage() 
 {
 const [title, setTitle] = useState("");
 const [img, setImg] = useState("");
 const [content, setContent] = useState("");
 const router = useRouter();
-
 const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if(!title || !img || !content) {
-        alert("Please complete in all inputs");
-        return;
+    if (!title || !img || !content) {
+      Swal.fire({
+        icon: "warning",
+        title: "Missing fields",
+        text: "Please complete all inputs.",
+      });
+      return;
     }
 
-    try{
-        const res = await fetch("http://localhost:3001/api/posts", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ title, img, content }),
+    try {
+      const res = await fetch("http://localhost:3001/api/posts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title, img, content }),
+      });
+
+      if (res.ok) {
+        Swal.fire({
+          icon: "success",
+          title: "Post Created!",
+          text: "Your post has been successfully added.",
+          timer: 2000,
+          showConfirmButton: false,
+        }).then(() => {
+          router.push("/");
         });
-        if(res.ok) {
-            router.push("/");
-        } else {
-            throw new Error("Failed to create post");
-        }
-
+      } else {
+        throw new Error("Failed to create a post");
+      }
     } catch (error) {
-        console.log(error);
+      console.log(error);
+      Swal.fire({
+        icon: "error",
+        title: "Oops...",
+        text: "Something went wrong while creating the post!",
+      });
     }
-}
+  };
+
+
 return (
  <div className="containr mx-auto py-10">
     <h3 className="text-3xl font-bold">Create Post</h3>

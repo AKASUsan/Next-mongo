@@ -2,33 +2,72 @@
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import DeleteBtn from "./DeleteBtn";
 
 
 export default function Home() {
  const [postData, setPostData] = useState([]);
+ console.log(postData);
+ const getPosts = async () => {
+  try {
+    const res = await fetch("http://localhost:3001/api/posts",{
+      cache:"no-store",
+    });
+    if(!res.ok) {
+      throw new Error("Failed to fetch posts");
+    }
+
+    const data = await res.json();
+    setPostData(data.posts);
+  }catch (error) {
+    console.log("Error loding posts: " .error);
+  }
+ };
+
+ useEffect(()=> {
+  getPosts();
+ }, []);
+
  return (
-  <main className="container mx-auto my-3">
+  <main className="container mx-auto px-10">
     <h1>โปรแกรม Next.jsกับ mongodb</h1>
     <hr className="my-3" />
     <button className="bg-green-500 p-3 text-white rounded">
       <Link href="/create">Create Post</Link>
     </button>
+
     <div className="grid grid-cols-3 mt-4 gap-5">
-    <div className="shadow-xl my-10 p-10 rounded-xl">
-      <h4 className="text-2xl" >Title</h4>
-      <img src="https://media.tenor.com/ErB2RhcIXpwAAAA1/blue-archive-tendou-alice.webp"  />
-      <p>เรามาเขียนโปรแกรมกันเหอะ</p>
-      <div className="mt-5">
-        <Link href="/edit" className="bg-blue-500 p-3 text-white bordder py-2 px-3 rounded-md text-lg my-2"
-        >
-          Edit
-        </Link>
-        <Link href="/delete" className="bg-red-500 p-3 text-white bordder py-2 px-3 rounded-md text-lg my-2"
-        >
-          Delete
-        </Link>
-      </div>
-    </div>
+    {postData && postData.length > 0 ? (
+          postData.map((val) => (
+            <div
+              key={val._id}
+              className="shadow-xl my-10 rounded-xl p-5 bg-white"
+            >
+              <h4 className="text-2xl font-bold">{val.title}</h4>
+              <Image
+                className="my-3 rounded-md"
+                src={val.img}
+                width={300}
+                height={0}
+                alt={val.title}
+              />
+              <p>{val.content}</p>
+              <div className="mt-5 flex gap-2">
+                <Link
+                  className="bg-gray-500 text-white border py-2 px-3 rounded-md text-lg"
+                  href={`/edit/${val._id}`}
+                >
+                  Edit
+                </Link>
+               <DeleteBtn id={val._id}/>
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="bg-gray-300 p-3 mt-3">
+            You do not have any posts yet.
+          </p>
+        )}
     </div>
   </main>
  );
